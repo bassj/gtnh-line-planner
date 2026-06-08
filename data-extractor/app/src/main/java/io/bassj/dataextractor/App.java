@@ -5,6 +5,8 @@ import com.google.gson.GsonBuilder;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -14,15 +16,28 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 
 public class App {
 
-    public static void main(String[] args) {
-        String jdbcUrl = "jdbc:hsqldb:file:/home/bassj/nesql-repository/nesql-db";
-        String user = "SA";
-        String password = "";
+    static final String DB_URL;
+    static final String OUTPUT_PATH;
 
-        try (Connection connection = DriverManager.getConnection(jdbcUrl, user, password)) {
+    static {
+        Properties props = new Properties();
+        try (InputStream in = App.class.getResourceAsStream("/config.properties")) {
+            props.load(in);
+        } catch (IOException e) {
+            throw new ExceptionInInitializerError("Failed to load config.properties: " + e.getMessage());
+        }
+        DB_URL = props.getProperty("dbUrl");
+        OUTPUT_PATH = props.getProperty("outputPath");
+    }
+
+    public static void main(String[] args) {
+        Paths.get(OUTPUT_PATH).toFile().mkdirs();
+
+        try (Connection connection = DriverManager.getConnection(DB_URL, "SA", "")) {
             System.out.println("Connected to HSQLDB: " + connection.getMetaData().getURL());
 
             extractItems(connection);
@@ -83,7 +98,7 @@ public class App {
         }
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try (FileWriter writer = new FileWriter("items.json")) {
+        try (FileWriter writer = new FileWriter(Paths.get(OUTPUT_PATH, "items.json").toFile())) {
             gson.toJson(items, writer);
         } catch (IOException e) {
             System.err.println("Failed to write items.json: " + e.getMessage());
@@ -107,7 +122,7 @@ public class App {
         }
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try (FileWriter writer = new FileWriter("fluids.json")) {
+        try (FileWriter writer = new FileWriter(Paths.get(OUTPUT_PATH, "fluids.json").toFile())) {
             gson.toJson(fluids, writer);
         } catch (IOException e) {
             System.err.println("Failed to write fluids.json: " + e.getMessage());
@@ -133,7 +148,7 @@ public class App {
         }
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try (FileWriter writer = new FileWriter("item_groups.json")) {
+        try (FileWriter writer = new FileWriter(Paths.get(OUTPUT_PATH, "item_groups.json").toFile())) {
             gson.toJson(groupMap.values(), writer);
         } catch (IOException e) {
             System.err.println("Failed to write item_groups.json: " + e.getMessage());
@@ -159,7 +174,7 @@ public class App {
         }
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try (FileWriter writer = new FileWriter("fluid_groups.json")) {
+        try (FileWriter writer = new FileWriter(Paths.get(OUTPUT_PATH, "fluid_groups.json").toFile())) {
             gson.toJson(groupMap.values(), writer);
         } catch (IOException e) {
             System.err.println("Failed to write fluid_groups.json: " + e.getMessage());
@@ -266,7 +281,7 @@ public class App {
         }
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try (FileWriter writer = new FileWriter("recipes.json")) {
+        try (FileWriter writer = new FileWriter(Paths.get(OUTPUT_PATH, "recipes.json").toFile())) {
             gson.toJson(recipeMap.values(), writer);
         } catch (IOException e) {
             System.err.println("Failed to write recipes.json: " + e.getMessage());

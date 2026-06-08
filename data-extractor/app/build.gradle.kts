@@ -41,3 +41,12 @@ tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
 }
+
+tasks.named<ProcessResources>("processResources") {
+    val props = mapOf(
+        "dbUrl" to project.property("dbUrl"),
+        "outputPath" to project.property("outputPath")
+    )
+    inputs.properties(props)
+    expand(props)
+}
