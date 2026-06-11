@@ -52,9 +52,9 @@ public class App {
         }
     }
 
-    record Item(String imageFilePath, String localizedName, String unlocalizedName) {}
+    record Item(String imageFilePath, String localizedName, String id) {}
 
-    record Fluid(String imageFilePath, String localizedName, String unlocalizedName) {}
+    record Fluid(String imageFilePath, String localizedName, String id) {}
 
     record Recipe(String id, RecipeType recipeType, List<RecipeItemInput> itemInputs, List<RecipeFluidInput> fluidInputs, List<RecipeItemOutput> itemOutputs, List<RecipeFluidOutput> fluidOutputs) {}
 
@@ -87,12 +87,12 @@ public class App {
         List<Item> items = new ArrayList<>();
 
         try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT IMAGE_FILE_PATH, LOCALIZED_NAME, UNLOCALIZED_NAME FROM ITEM")) {
+             ResultSet rs = stmt.executeQuery("SELECT IMAGE_FILE_PATH, LOCALIZED_NAME, ID FROM ITEM")) {
             while (rs.next()) {
                 items.add(new Item(
                     rs.getString("IMAGE_FILE_PATH"),
                     rs.getString("LOCALIZED_NAME"),
-                    rs.getString("UNLOCALIZED_NAME")
+                    rs.getString("ID")
                 ));
             }
         }
@@ -111,12 +111,12 @@ public class App {
         List<Fluid> fluids = new ArrayList<>();
 
         try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT IMAGE_FILE_PATH, LOCALIZED_NAME, UNLOCALIZED_NAME FROM FLUID")) {
+             ResultSet rs = stmt.executeQuery("SELECT IMAGE_FILE_PATH, LOCALIZED_NAME, ID FROM FLUID")) {
             while (rs.next()) {
                 fluids.add(new Fluid(
                     rs.getString("IMAGE_FILE_PATH"),
                     rs.getString("LOCALIZED_NAME"),
-                    rs.getString("UNLOCALIZED_NAME")
+                    rs.getString("ID")
                 ));
             }
         }
@@ -136,14 +136,13 @@ public class App {
 
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(
-                 "SELECT igs.ITEM_GROUP_ID, i.UNLOCALIZED_NAME " +
-                 "FROM ITEM_GROUP_ITEM_STACKS igs " +
-                 "JOIN ITEM i ON i.ID = igs.ITEM_STACKS_ITEM_ID " +
-                 "ORDER BY igs.ITEM_GROUP_ID")) {
+                 "SELECT ITEM_GROUP_ID, ITEM_STACKS_ITEM_ID " +
+                 "FROM ITEM_GROUP_ITEM_STACKS " +
+                 "ORDER BY ITEM_GROUP_ID")) {
             while (rs.next()) {
                 String groupId = rs.getString("ITEM_GROUP_ID");
                 groupMap.computeIfAbsent(groupId, id -> new ItemGroup(id, new ArrayList<>()))
-                        .items().add(rs.getString("UNLOCALIZED_NAME"));
+                        .items().add(rs.getString("ITEM_STACKS_ITEM_ID"));
             }
         }
 
@@ -162,14 +161,13 @@ public class App {
 
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(
-                 "SELECT fgs.FLUID_GROUP_ID, f.UNLOCALIZED_NAME " +
-                 "FROM FLUID_GROUP_FLUID_STACKS fgs " +
-                 "JOIN FLUID f ON f.ID = fgs.FLUID_STACKS_FLUID_ID " +
-                 "ORDER BY fgs.FLUID_GROUP_ID")) {
+                 "SELECT FLUID_GROUP_ID, FLUID_STACKS_FLUID_ID " +
+                 "FROM FLUID_GROUP_FLUID_STACKS " +
+                 "ORDER BY FLUID_GROUP_ID")) {
             while (rs.next()) {
                 String groupId = rs.getString("FLUID_GROUP_ID");
                 groupMap.computeIfAbsent(groupId, id -> new FluidGroup(id, new ArrayList<>()))
-                        .fluids().add(rs.getString("UNLOCALIZED_NAME"));
+                        .fluids().add(rs.getString("FLUID_STACKS_FLUID_ID"));
             }
         }
 
