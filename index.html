@@ -1,13 +1,23 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/style.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>gtnh-line-planner</title>
+    <title>GTNH Line Planner</title>
+    <script type="module" src="src/main.ts" defer></script>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+      <main>
+          <h1>GTNH Line Planner</h1>
+      </main>
+      <lp-recipe-db-status>
+          <dialog closeby="none" aria-labelledby="recipe-db-status-title">
+                <h2 id="recipe-db-status-title">Downloading GTNH Recipes</h2>
+                <div class="loading-spinner"></div>
+                <p class="status-message" aria-live="polite" aria-atomic="true"></p>
+          </dialog>
+      </lp-recipe-db-status>
   </body>
 </html>
